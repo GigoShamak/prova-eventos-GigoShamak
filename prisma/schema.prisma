@@ -22,7 +22,42 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model Local {
+  id      Int      @id @default(autoincrement())
+  nome    String
+  cidade  String
+  eventos Evento[]
+}
+
+model Evento {
+  id         Int         @id @default(autoincrement())
+  titulo     String
+  data       String
+  vagas      Int
+  localId    Int
+  local      Local       @relation(fields: [localId], references: [id])
+  inscricoes Inscricao[]
+}
+
+model Participante {
+  id         Int         @id @default(autoincrement())
+  nome       String
+  email      String      @unique
+  inscricoes Inscricao[]
+}
+
+model Inscricao {
+  id             Int          @id @default(autoincrement())
+  participanteId Int
+  eventoId       Int
+  participante   Participante @relation(fields: [participanteId], references: [id])
+  evento         Evento       @relation(fields: [eventoId], references: [id])
+
+  @@unique([participanteId, eventoId])
+}
+
 // TODO (núcleo): model Local  { ... }
 // TODO (núcleo): model Evento { ... }
 // TODO (bônus):  model Participante { ... }
 // TODO (bônus):  model Inscricao    { ... }
+
